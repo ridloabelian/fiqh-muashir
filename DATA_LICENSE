@@ -1,0 +1,17 @@
+Creative Commons Attribution 4.0 International (CC-BY-4.0) — Corpus Data License
+
+Applies to:
+- data/fatwas/*.jsonl
+- schema/fatwa.schema.json (metadata & structured taxonomy definitions)
+- Compiled corpus derivatives (SQLite FTS5, Parquet, JSON explorer data)
+
+You are free to:
+- Share — copy and redistribute the material in any medium or format for any purpose, even commercially.
+- Adapt — remix, transform, and build upon the material for any purpose, even commercially.
+
+Under the following terms:
+- Attribution — You must give appropriate credit to "Ridlo Abelian / fiqh-muashir contributors" and the respective issuing Islamic jurisprudence authorities cited via `official_source_url`, provide a link to the CC-BY-4.0 license (https://creativecommons.org/licenses/by/4.0/legalcode), and indicate if changes were made.
+- No additional restrictions — You may not apply legal terms or technological measures that legally restrict others from doing anything the license permits.
+
+Copyright-Safety Notice:
+`fiqh-muashir` stores structured metadata, concise factual paraphrases, legal reasoning (`illat`), cross-authority comparison links, primary dalil citation URIs, and official source links. It intentionally excludes verbatim copyrighted text dumps of institutional standards or books. Always consult the `official_source_url` for authoritative full text.
