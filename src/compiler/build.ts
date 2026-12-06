@@ -5,6 +5,7 @@ import { generateFatwaJsonSchema, SCHEMA_VERSION } from '../schema/index.js';
 import {
   createBuildManifest,
   inspectArtifactChecksum,
+  type ArtifactChecksum,
   type BuildManifest
 } from './manifest.js';
 import { compileParquet } from './parquet.js';
@@ -25,6 +26,7 @@ export interface BuildCorpusResult {
   manifestPath: string;
   statsPath: string;
   explorerJsonPath: string;
+  explorerHtmlPath?: string;
 }
 
 /**
@@ -79,8 +81,10 @@ export function buildCorpus(options: BuildCorpusOptions): BuildCorpusResult {
     'utf8'
   );
 
+  let explorerHtmlOutPath: string | undefined;
   if (options.explorerHtmlSourcePath && existsSync(options.explorerHtmlSourcePath)) {
-    copyFileSync(options.explorerHtmlSourcePath, join(explorerDir, 'index.html'));
+    explorerHtmlOutPath = join(explorerDir, 'index.html');
+    copyFileSync(options.explorerHtmlSourcePath, explorerHtmlOutPath);
   }
 
   // 5. Write dynamic Markdown stats summary
@@ -88,16 +92,24 @@ export function buildCorpus(options: BuildCorpusOptions): BuildCorpusResult {
   writeFileSync(statsPath, `${renderStatsMarkdown(validation.stats)}\n`, 'utf8');
 
   // 6. Compute artifact checksums and write deterministic manifest.json
+  const artifacts: Record<string, ArtifactChecksum> = {
+    json_schema: inspectArtifactChecksum(options.schemaOutPath, 'schema/fatwa.schema.json'),
+    sqlite: inspectArtifactChecksum(sqlitePath, 'dist/fiqh-muashir.sqlite'),
+    parquet: inspectArtifactChecksum(parquetPath, 'dist/parquet/fatwas.parquet'),
+    explorer_json: inspectArtifactChecksum(explorerJsonPath, 'dist/explorer/corpus.json'),
+    stats_markdown: inspectArtifactChecksum(statsPath, 'dist/stats.md')
+  };
+  if (explorerHtmlOutPath) {
+    artifacts.explorer_html = inspectArtifactChecksum(
+      explorerHtmlOutPath,
+      'dist/explorer/index.html'
+    );
+  }
+
   const manifest = createBuildManifest({
     corpusSha256: validation.corpusSha256,
     sourceFiles: validation.files,
-    artifacts: {
-      json_schema: inspectArtifactChecksum(options.schemaOutPath, 'schema/fatwa.schema.json'),
-      sqlite: inspectArtifactChecksum(sqlitePath, 'dist/fiqh-muashir.sqlite'),
-      parquet: inspectArtifactChecksum(parquetPath, 'dist/parquet/fatwas.parquet'),
-      explorer_json: inspectArtifactChecksum(explorerJsonPath, 'dist/explorer/corpus.json'),
-      stats_markdown: inspectArtifactChecksum(statsPath, 'dist/stats.md')
-    },
+    artifacts,
     stats: validation.stats
   });
 
@@ -111,6 +123,7 @@ export function buildCorpus(options: BuildCorpusOptions): BuildCorpusResult {
     parquetPath,
     manifestPath,
     statsPath,
-    explorerJsonPath
+    explorerJsonPath,
+    ...(explorerHtmlOutPath ? { explorerHtmlPath: explorerHtmlOutPath } : {})
   };
 }

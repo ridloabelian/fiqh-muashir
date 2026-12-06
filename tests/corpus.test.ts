@@ -13,13 +13,12 @@ import { generateFatwaJsonSchema } from '../src/schema/index.js';
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 
 describe('seed corpus integrity & docs parity', () => {
-  it('validates all 59 verified official fatwa records with zero errors', () => {
+  it('validates all verified official fatwa records with zero errors', () => {
     const result = validateCorpus(join(ROOT, 'data', 'fatwas'));
     expect(result.errors).toEqual([]);
     expect(result.ok).toBe(true);
-    expect(result.records.length).toBeGreaterThanOrEqual(40);
-    expect(result.records.length).toBe(59);
-    expect(result.stats.byVerificationStatus.verified_official).toBe(59);
+    expect(result.records.length).toBeGreaterThanOrEqual(59);
+    expect(result.stats.byVerificationStatus.verified_official).toBe(result.records.length);
     expect(result.stats.byVerificationStatus.draft_needs_review).toBe(0);
     expect(result.stats.totalCitations).toBeGreaterThanOrEqual(120);
     expect(result.stats.totalComparisonLinks).toBeGreaterThanOrEqual(50);

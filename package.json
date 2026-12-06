@@ -1,6 +1,6 @@
 {
   "name": "fiqh-muashir",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "description": "Open structured contemporary Islamic jurisprudence (fiqh & fatwa) corpus, schema standard, SQLite FTS5/Parquet compiler, CLI, and MCP server.",
   "type": "module",
   "license": "MIT",
@@ -48,7 +48,7 @@
     "DATA_LICENSE"
   ],
   "engines": {
-    "node": ">=22.0.0"
+    "node": ">=22.13.0"
   },
   "scripts": {
     "typecheck": "tsc --noEmit",
@@ -56,18 +56,17 @@
     "validate": "tsx src/cli.ts validate",
     "build": "npm run compile && node dist/js/cli.js build",
     "sync-readme": "tsx src/cli.ts sync-readme",
+    "audit": "tsx src/cli.ts audit",
     "test": "vitest run",
     "mcp": "node dist/js/mcp.js"
   },
   "dependencies": {
     "@modelcontextprotocol/sdk": "^1.32.2",
-    "better-sqlite3": "^13.2.0",
     "hyparquet-writer": "^0.18.2",
     "zod": "^4.6.7"
   },
   "devDependencies": {
-    "@types/better-sqlite3": "^9.6.0",
-    "@types/node": "^22.0.0",
+    "@types/node": "^22.15.0",
     "hyparquet": "^1.34.0",
     "tsx": "^4.23.15",
     "typescript": "^7.0.2",

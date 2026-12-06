@@ -15,3 +15,11 @@ export {
   type AuthorityPositionEntry,
   type TopicComparisonMatrix
 } from './compare.js';
+export {
+  auditCorpusGraph,
+  formatAuditMarkdown,
+  isGenericSourceUrl,
+  type OneWayEdge,
+  type SingletonTopic,
+  type CorpusAuditReport
+} from './audit.js';

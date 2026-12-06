@@ -84,6 +84,43 @@ describe('schema & citation validation', () => {
     expect(FatwaRecordSchema.safeParse(rec).success).toBe(true);
   });
 
+  it('accepts 2-segment and 3-segment turath URIs matching turath-graph and rejects malformed ones', () => {
+    const twoSegment = makeValidRecord({
+      linked_citations: [
+        {
+          uri: 'turath:minhaj-al-talibin',
+          citation_type: 'turath',
+          note: 'Rujukan kitab klasik dua segmen'
+        }
+      ]
+    });
+    expect(FatwaRecordSchema.safeParse(twoSegment).success).toBe(true);
+
+    const threeSegment = makeValidRecord({
+      linked_citations: [
+        {
+          uri: 'turath:masalah:akad-istishna',
+          citation_type: 'turath',
+          note: 'Rujukan simpul masalah turath-graph'
+        }
+      ]
+    });
+    expect(FatwaRecordSchema.safeParse(threeSegment).success).toBe(true);
+
+    for (const invalidUri of ['turath:', 'turath:a:b:c', 'turath:InvalidBook']) {
+      const invalid = makeValidRecord({
+        linked_citations: [
+          {
+            uri: invalidUri,
+            citation_type: 'turath',
+            note: 'Format turath tidak valid'
+          }
+        ]
+      });
+      expect(FatwaRecordSchema.safeParse(invalid).success).toBe(false);
+    }
+  });
+
   it('rejects empty or invalid Gregorian verified_date', () => {
     expect(FatwaRecordSchema.safeParse(makeValidRecord({ verified_date: '' })).success).toBe(false);
     expect(

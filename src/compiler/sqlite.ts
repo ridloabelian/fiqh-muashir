@@ -1,7 +1,8 @@
 import { mkdirSync, rmSync } from 'node:fs';
 import { dirname } from 'node:path';
-import Database from 'better-sqlite3';
+import { DatabaseSync } from 'node:sqlite';
 import { SCHEMA_VERSION, type FatwaRecord } from '../schema/index.js';
+import { normalizeArabicFtsIndexText } from '../text/index.js';
 
 export interface CompileSqliteOptions {
   corpusSha256?: string;
@@ -21,13 +22,12 @@ export function compileSqlite(
   rmSync(`${outPath}-wal`, { force: true });
   rmSync(`${outPath}-shm`, { force: true });
 
-  const db = new Database(outPath);
+  const db = new DatabaseSync(outPath);
 
   try {
-    db.pragma('journal_mode = DELETE');
-    db.pragma('synchronous = FULL');
-    db.pragma('page_size = 4096');
-    db.pragma('foreign_keys = ON');
+    db.exec(
+      'PRAGMA journal_mode = DELETE; PRAGMA synchronous = FULL; PRAGMA page_size = 4096; PRAGMA foreign_keys = ON;'
+    );
 
     db.exec(`
       CREATE TABLE corpus_meta (
@@ -150,14 +150,15 @@ export function compileSqlite(
 
     const sorted = [...records].sort((a, b) => a.canonical_uri.localeCompare(b.canonical_uri));
 
-    const runInsert = db.transaction((items: readonly FatwaRecord[]) => {
+    db.exec('BEGIN');
+    try {
       insertMeta.run('schema_version', SCHEMA_VERSION);
-      insertMeta.run('total_fatwas', String(items.length));
+      insertMeta.run('total_fatwas', String(sorted.length));
       if (options.corpusSha256) {
         insertMeta.run('corpus_sha256', options.corpusSha256);
       }
 
-      for (const rec of items) {
+      for (const rec of sorted) {
         insertFatwa.run({
           canonical_uri: rec.canonical_uri,
           authority: rec.authority,
@@ -198,21 +199,24 @@ export function compileSqlite(
           canonical_uri: rec.canonical_uri,
           authority: rec.authority,
           official_number: rec.official_number,
-          title_id: rec.title_id,
-          title_en: rec.title_en,
-          title_ar: rec.title_ar,
+          title_id: normalizeArabicFtsIndexText(rec.title_id),
+          title_en: normalizeArabicFtsIndexText(rec.title_en),
+          title_ar: normalizeArabicFtsIndexText(rec.title_ar),
           domain: rec.domain,
           topic_slug: rec.topic_slug,
           contracts_text: rec.contracts.join(' '),
-          ruling_summary: rec.ruling_summary,
-          illat: rec.illat,
-          conditions_text: rec.conditions_and_constraints.join(' '),
-          tags_text: rec.tags.join(' ')
+          ruling_summary: normalizeArabicFtsIndexText(rec.ruling_summary),
+          illat: normalizeArabicFtsIndexText(rec.illat),
+          conditions_text: normalizeArabicFtsIndexText(rec.conditions_and_constraints.join(' ')),
+          tags_text: normalizeArabicFtsIndexText(rec.tags.join(' '))
         });
       }
-    });
 
-    runInsert(sorted);
+      db.exec('COMMIT');
+    } catch (e) {
+      db.exec('ROLLBACK');
+      throw e;
+    }
     db.exec("INSERT INTO fatwas_fts(fatwas_fts) VALUES('optimize');");
     db.exec('VACUUM;');
   } finally {

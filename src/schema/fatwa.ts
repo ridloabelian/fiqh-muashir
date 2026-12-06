@@ -99,7 +99,7 @@ export const IsoDateSchema = z
 const HADITH_URI_RE =
   /^hadith:(bukhari|muslim|abudawud|tirmidhi|nasai|ibnmajah|malik|ahmad):[1-9]\d*[a-z]?$/;
 const SHAMELA_URI_RE = /^shamela:[1-9]\d*:[1-9]\d*:[1-9]\d*$/;
-const TURATH_URI_RE = /^turath:[a-z0-9-]+:[a-z0-9_-]+$/;
+const TURATH_URI_RE = /^turath:[a-z0-9-]+(?::[a-z0-9_-]+)?$/;
 const QURAN_URI_RE = /^quran:([1-9]|[1-9]\d|10\d|11[0-4]):[1-9]\d*$/;
 
 /** Validates any supported primary-source citation URI format. */
@@ -123,7 +123,7 @@ export const LinkedCitationSchema = z
   .object({
     uri: z.string().refine(isValidCitationUri, {
       message:
-        'Citation URI must be valid quran:<surah>:<ayah>, hadith:<collection>:<number>, shamela:<book_id>:<vol>:<page>, or turath:<book_slug>:<node_id>'
+        'Citation URI must be valid quran:<surah>:<ayah>, hadith:<collection>:<number>, shamela:<book_id>:<vol>:<page>, turath:<book_slug>, or turath:<kind>:<slug>'
     }),
     citation_type: CitationTypeSchema,
     note: z.string().min(5).max(300)
@@ -218,7 +218,7 @@ export const FatwaRecordSchema = z
 
 export type FatwaRecord = z.infer<typeof FatwaRecordSchema>;
 
-export const SCHEMA_VERSION = '0.1.0';
+export const SCHEMA_VERSION = '0.2.0';
 export const SCHEMA_ID = 'https://github.com/ridloabelian/fiqh-muashir/schema/fatwa.schema.json';
 
 /**

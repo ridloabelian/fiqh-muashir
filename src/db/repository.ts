@@ -1,4 +1,4 @@
-import Database from 'better-sqlite3';
+import { DatabaseSync } from 'node:sqlite';
 import {
   compareAuthoritiesByTopic,
   type TopicComparisonMatrix
@@ -13,6 +13,7 @@ import type {
   RulingPosition,
   VerificationStatus
 } from '../schema/index.js';
+import { normalizeArabicSearchText } from '../text/index.js';
 
 interface SqlFatwaRow {
   canonical_uri: string;
@@ -87,7 +88,8 @@ export interface DalilCitationEntry {
  * into safe quoted prefix tokens for SQLite FTS5 `MATCH`.
  */
 export function sanitizeFtsQuery(input: string): string {
-  const cleaned = input.replace(/["'\/\\:\*\(\)\^\+\-\.,?!;]+/g, ' ').trim();
+  const normalized = normalizeArabicSearchText(input);
+  const cleaned = normalized.replace(/["'\/\\:\*\(\)\^\+\-\.,?!;]+/g, ' ').trim();
   if (!cleaned) {
     return '';
   }
@@ -141,10 +143,10 @@ function clampLimit(limit: number | undefined, fallback = 20): number {
  * Read-only query repository backed by the compiled SQLite FTS5 corpus database.
  */
 export class FatwaRepository {
-  private readonly db: Database.Database;
+  private readonly db: DatabaseSync;
 
   constructor(dbPath: string) {
-    this.db = new Database(dbPath, { readonly: true, fileMustExist: true });
+    this.db = new DatabaseSync(dbPath, { readOnly: true });
   }
 
   /** Full-text and faceted search across fatwas using SQLite FTS5 BM25 ranking. */
@@ -199,7 +201,7 @@ export class FatwaRepository {
       LIMIT @limit
     `;
 
-    const rows = this.db.prepare(sql).all(bindings) as SqlFatwaRow[];
+    const rows = this.db.prepare(sql).all(bindings) as unknown as SqlFatwaRow[];
     return rows.map(hydrateRow);
   }
 
@@ -207,7 +209,7 @@ export class FatwaRepository {
   getFatwa(canonicalUri: string): HydratedFatwaDetail | null {
     const row = this.db
       .prepare('SELECT * FROM fatwas WHERE canonical_uri = ?')
-      .get(canonicalUri) as SqlFatwaRow | undefined;
+      .get(canonicalUri) as unknown as SqlFatwaRow | undefined;
 
     if (!row) {
       return null;
@@ -217,11 +219,11 @@ export class FatwaRepository {
       .prepare(
         'SELECT source_uri, relation, note FROM fatwa_comparisons WHERE target_uri = ? ORDER BY source_uri ASC'
       )
-      .all(canonicalUri) as InboundComparison[];
+      .all(canonicalUri) as unknown as InboundComparison[];
 
     return {
       record: hydrateRow(row),
-      inbound_comparisons: inbound
+      inbound_comparisons: inbound.map((r) => ({ ...r }))
     };
   }
 
@@ -229,7 +231,7 @@ export class FatwaRepository {
   compareAuthorities(topic: string): TopicComparisonMatrix {
     const allRows = this.db
       .prepare('SELECT * FROM fatwas ORDER BY canonical_uri ASC')
-      .all() as SqlFatwaRow[];
+      .all() as unknown as SqlFatwaRow[];
     return compareAuthoritiesByTopic(allRows.map(hydrateRow), topic);
   }
 
@@ -251,7 +253,7 @@ export class FatwaRepository {
            ORDER BY f.year DESC, f.canonical_uri ASC
            LIMIT ?`
         )
-        .all(normalized, options.authority, limit) as SqlFatwaRow[];
+        .all(normalized, options.authority, limit) as unknown as SqlFatwaRow[];
       return rows.map(hydrateRow);
     }
 
@@ -264,7 +266,7 @@ export class FatwaRepository {
          ORDER BY f.year DESC, f.canonical_uri ASC
          LIMIT ?`
       )
-      .all(normalized, limit) as SqlFatwaRow[];
+      .all(normalized, limit) as unknown as SqlFatwaRow[];
     return rows.map(hydrateRow);
   }
 
@@ -292,7 +294,7 @@ export class FatwaRepository {
                ORDER BY c.citation_uri ASC
                LIMIT ?`
             )
-            .all(query.canonical_uri, query.citation_type, limit) as DalilCitationEntry[])
+            .all(query.canonical_uri, query.citation_type, limit) as unknown as DalilCitationEntry[])
         : (this.db
             .prepare(
               `SELECT f.canonical_uri AS fatwa_uri, f.authority, f.official_number, f.title_id,
@@ -303,9 +305,9 @@ export class FatwaRepository {
                ORDER BY c.citation_uri ASC
                LIMIT ?`
             )
-            .all(query.canonical_uri, limit) as DalilCitationEntry[]);
+            .all(query.canonical_uri, limit) as unknown as DalilCitationEntry[]);
 
-      return { mode: 'by_fatwa', items: rows };
+      return { mode: 'by_fatwa', items: rows.map((r) => ({ ...r })) };
     }
 
     if (query.dalil_uri) {
@@ -319,8 +321,8 @@ export class FatwaRepository {
            ORDER BY f.year ASC, f.canonical_uri ASC
            LIMIT ?`
         )
-        .all(query.dalil_uri, limit) as DalilCitationEntry[];
-      return { mode: 'by_dalil', items: rows };
+        .all(query.dalil_uri, limit) as unknown as DalilCitationEntry[];
+      return { mode: 'by_dalil', items: rows.map((r) => ({ ...r })) };
     }
 
     const rawAgg = (
@@ -348,7 +350,7 @@ export class FatwaRepository {
                LIMIT ?`
             )
             .all(limit)
-    ) as Array<{
+    ) as unknown as Array<{
       citation_uri: string;
       citation_type: CitationType;
       citation_count: number;

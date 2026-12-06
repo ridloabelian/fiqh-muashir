@@ -2,9 +2,12 @@
 
 [![ridloabelian/fiqh-muashir MCP server](https://glama.ai/mcp/servers/ridloabelian/fiqh-muashir/badges/score.svg)](https://glama.ai/mcp/servers/ridloabelian/fiqh-muashir)
 
-**Open Structured Contemporary Islamic Jurisprudence Corpus, Schema Standard, Compiler & MCP Server (1950–2026+)**
+**Open Structured Contemporary Islamic Jurisprudence Corpus, Schema Standard, Compiler & MCP Server (1950–2026+) — `v0.2.0`**
 
-`fiqh-muashir` (**الفقه المعاصر**) menjembatani khazanah kitab turats klasik (seperti Maktabah Syamilah dan pustaka *turath* abad 1–14 H) dengan kebutuhan **fatwa dan fikih muamalah kontemporer** (DSN-MUI Indonesia, MUI Ijtima Ulama, DSAS-IAI PSAK Syariah ZISWAF, AAOIFI Shari'ah Standards, International Islamic Fiqh Academy / IIFA OIC, Bahtsul Masail NU, dan Majelis Tarjih Muhammadiyah) melalui graf sitasi kanonik, kompilasi deterministik SQLite FTS5 + Apache Parquet, CLI audit, dan Model Context Protocol (MCP) Server.
+`fiqh-muashir` (**الفقه المعاصر**) menjembatani khazanah kitab turats klasik (seperti Maktabah Syamilah dan [`turath-graph`](https://github.com/ridloabelian/turath-graph)) dengan kebutuhan **fatwa dan fikih muamalah kontemporer** (DSN-MUI Indonesia, MUI Ijtima Ulama, DSAS-IAI PSAK Syariah 402–412, AAOIFI Shari'ah Standards, International Islamic Fiqh Academy / IIFA OIC, Bahtsul Masail NU, dan Majelis Tarjih Muhammadiyah) melalui graf sitasi kanonik, kompilasi deterministik zero-native `node:sqlite` FTS5 + Apache Parquet, CLI audit simetri graf, Static Explorer interaktif, dan Model Context Protocol (MCP) Server.
+
+- **Dataset Hugging Face:** [`ridloabelian/fiqh-muashir`](https://huggingface.co/datasets/ridloabelian/fiqh-muashir)
+- **Live Explorer:** [`ridloabelian/fiqh-muashir-explorer`](https://huggingface.co/spaces/ridloabelian/fiqh-muashir-explorer)
 
 ---
 
@@ -12,21 +15,21 @@
 
 While classical *turath* libraries excel at centuries 1–14 AH primary texts, contemporary Islamic finance, fintech, ZISWAF accounting, and digital ethics rulings (1950–2026+) are fragmented across PDF portals and institutional websites. `fiqh-muashir` provides:
 
-- **Copyright-Safe Open Corpus (`data/fatwas/*.jsonl`)**: Auditable line-by-line JSONL records storing structured metadata, official decree numbers & dates, factual legal paraphrases (`ruling_summary`), conditions, prohibitions, legal ratio (`illat`), cross-authority comparison edges, primary dalil links, and verified `official_source_url` — without redistributing copyrighted source PDFs.
-- **Strict Zod v4 + JSON Schema Draft 2020-12 (`schema/fatwa.schema.json`)**: Enforces exact Surah/Ayah Quran bounds (all 114 surahs / 6,236 ayahs), Hadith/Shamela/Turath URI formats, referential integrity on comparison edges, and non-empty `YYYY-MM-DD` `verified_date` (PyArrow & Hugging Face Dataset Viewer safe).
-- **Deterministic Compiler**: Builds `dist/fiqh-muashir.sqlite` (normalized tables + FTS5 BM25 search), `dist/parquet/fatwas.parquet` (SNAPPY Apache Parquet), `dist/explorer/` (zero-dependency static web explorer for Cloudflare Pages / Workers), and `dist/manifest.json` with SHA-256 checksums.
-- **CLI & MCP Server (`fiqh-muashir-mcp`)**: Local stdio MCP server exposing 5 read-only research tools (`search_fatwas`, `get_fatwa`, `compare_authorities`, `find_by_contract`, `list_linked_dalil`).
+- **Copyright-Safe Open Corpus (`data/fatwas/*.jsonl`)**: Auditable line-by-line JSONL records storing structured metadata, official decree numbers & dates, factual legal paraphrases (`ruling_summary`), conditions, prohibitions, legal ratio (`illat`), symmetric cross-authority comparison edges, primary dalil links (including `turath:masalah:*` links into `turath-graph`), and verified `official_source_url` — without redistributing copyrighted source PDFs.
+- **Strict Zod v4 + JSON Schema Draft 2020-12 (`schema/fatwa.schema.json`)**: Enforces exact Surah/Ayah Quran bounds (all 114 surahs / 6,236 ayahs), Hadith/Shamela/Turath URI formats (`turath:<book_slug>` & `turath:<kind>:<slug>`), referential integrity on comparison edges, and non-empty `YYYY-MM-DD` `verified_date` (PyArrow & Hugging Face Dataset Viewer safe).
+- **Zero-Native Deterministic Compiler (`Node >= 22.13.0` `node:sqlite`)**: Builds `dist/fiqh-muashir.sqlite` (normalized tables + FTS5 BM25 search with Arabic orthographic & `ال`-prefix normalization), `dist/parquet/fatwas.parquet` (SNAPPY Apache Parquet), `dist/explorer/` (zero-dependency static web explorer with comparison matrix, inbound links, clickable dalil reverse-lookup, and URL deep-linking), and `dist/manifest.json` with SHA-256 checksums for all artifacts including `index.html`.
+- **CLI & MCP Server (`fiqh-muashir-mcp`)**: CLI audit/inspection (`validate`, `build`, `get`, `compare`, `search`, `dalil`, `audit --strict-symmetry`, `stats`, `sync-readme`) plus a local stdio MCP server exposing 5 read-only research tools (`search_fatwas`, `get_fatwa`, `compare_authorities`, `find_by_contract`, `list_linked_dalil`).
 
 ---
 
 ## Statistik Korpus (Terhitung Otomatis saat Build)
 
 <!-- STATS:START -->
-- **Total Entri Tervalidasi:** `59` fatwa & standar (`59` `verified_official`, `0` `draft_needs_review`)
+- **Total Entri Tervalidasi:** `83` fatwa & standar (`83` `verified_official`, `0` `draft_needs_review`)
 - **Rentang Tahun Keputusan:** `1985–2026`
-- **Graf Sitasi Dalil Primer:** `156` tautan (`106` Al-Qur'an, `50` Hadis, `0` Shamela, `0` Turath)
-- **Tautan Perbandingan Lintas Otoritas:** `86` edge relasi terverifikasi
-- **Cakupan Akad & Topik Unik:** `29` jenis akad, `30` topik kanonik
+- **Graf Sitasi Dalil Primer:** `248` tautan (`151` Al-Qur'an, `77` Hadis, `0` Shamela, `20` Turath)
+- **Tautan Perbandingan Lintas Otoritas:** `190` edge relasi terverifikasi
+- **Cakupan Akad & Topik Unik:** `33` jenis akad, `30` topik kanonik
 
 ### Distribusi per Otoritas / Lembaga
 
@@ -34,21 +37,21 @@ While classical *turath* libraries excel at centuries 1–14 AH primary texts, c
 | :--- | :--- | ---: |
 | DSN-MUI (Indonesia) | `dsn-mui` | 22 |
 | MUI Komisi Fatwa / Ijtima Ulama | `mui` | 5 |
-| IIFA / Majma' Fiqh Islami (OIC) | `iifa` | 14 |
-| AAOIFI Shari'ah Standards | `aaoifi` | 11 |
-| DSAS-IAI (PSAK Syariah) | `dsas-iai` | 2 |
-| Bahtsul Masail NU | `nu-bm` | 2 |
-| Majelis Tarjih Muhammadiyah | `muhammadiyah-tarjih` | 3 |
+| IIFA / Majma' Fiqh Islami (OIC) | `iifa` | 18 |
+| AAOIFI Shari'ah Standards | `aaoifi` | 19 |
+| DSAS-IAI (PSAK Syariah) | `dsas-iai` | 10 |
+| Bahtsul Masail NU | `nu-bm` | 4 |
+| Majelis Tarjih Muhammadiyah | `muhammadiyah-tarjih` | 5 |
 
 ### Distribusi per Domain Fiqih
 
 | Domain | Kode | Jumlah Entri |
 | :--- | :--- | ---: |
-| Muamalah Digital, Fintech & Kripto | `muamalah_fintech` | 10 |
-| ZISWAF & Akuntansi Sosial Syariah | `ziswaf` | 11 |
-| Pasar Modal Syariah & Sukuk | `pasar_modal_syariah` | 7 |
-| Perbankan & Pembiayaan Syariah | `perbankan_syariah` | 27 |
-| Ibadah Kontemporer | `ibadah_kontemporer` | 1 |
+| Muamalah Digital, Fintech & Kripto | `muamalah_fintech` | 12 |
+| ZISWAF & Akuntansi Sosial Syariah | `ziswaf` | 12 |
+| Pasar Modal Syariah & Sukuk | `pasar_modal_syariah` | 10 |
+| Perbankan & Pembiayaan Syariah | `perbankan_syariah` | 44 |
+| Ibadah Kontemporer | `ibadah_kontemporer` | 2 |
 | Waris, Wasiat & Keluarga | `waris_keluarga` | 1 |
 | AI, Smart Contracts & Etika Digital | `ai_digital` | 2 |
 <!-- STATS:END -->
@@ -103,18 +106,27 @@ npm test
 # Validasi ketat skema, tanggal, sitasi, dan integritas referensi silang
 npm run validate
 
-# Kompilasi deterministik SQLite FTS5, Parquet, JSON Schema, dan Manifest SHA-256
+# Audit simetri graf komparasi, topik singleton, dan spesifisitas URL resmi
+npm run audit
+node dist/js/cli.js audit --strict-symmetry
+
+# Kompilasi deterministik node:sqlite FTS5, Parquet, JSON Schema, Explorer, dan Manifest SHA-256
 npm run build
 
-# Bandingkan posisi DSN-MUI, AAOIFI, IIFA, NU, dan Muhammadiyah pada satu topik
+# Bandingkan posisi DSN-MUI, AAOIFI, IIFA, DSAS-IAI, NU, dan Muhammadiyah pada satu topik
 node dist/js/cli.js compare murabahah
-node dist/js/cli.js compare tawarruq
+node dist/js/cli.js compare salam
+node dist/js/cli.js compare asuransi-syariah
 node dist/js/cli.js compare kripto-aset-digital
-node dist/js/cli.js compare jual-beli-emas
 
-# Pencarian FTS5 cepat (mendukung nomor fatwa, kata kunci ID/EN/AR, atau akad)
+# Pencarian FTS5 cepat (mendukung nomor fatwa, kata kunci ID/EN/AR termasuk normalisasi Arab)
 node dist/js/cli.js search "04/DSN-MUI/IV/2000"
+node dist/js/cli.js search "اجاره"
 node dist/js/cli.js search "wakaf produktif" --domain ziswaf
+
+# Inspeksi satu fatwa beserta relasi keluar & masuk, atau reverse-lookup dalil
+node dist/js/cli.js get fatwa:dsn-mui:004-2000
+node dist/js/cli.js dalil --dalil turath:masalah:akad-istishna
 ```
 
 ### 3. Konfigurasi MCP Server (`fiqh-muashir-mcp`)
