@@ -1,5 +1,7 @@
 # fiqh-muashir
 
+[![ridloabelian/fiqh-muashir MCP server](https://glama.ai/mcp/servers/ridloabelian/fiqh-muashir/badges/score.svg)](https://glama.ai/mcp/servers/ridloabelian/fiqh-muashir)
+
 **Open Structured Contemporary Islamic Jurisprudence Corpus, Schema Standard, Compiler & MCP Server (1950–2026+)**
 
 `fiqh-muashir` (**الفقه المعاصر**) menjembatani khazanah kitab turats klasik (seperti Maktabah Syamilah dan pustaka *turath* abad 1–14 H) dengan kebutuhan **fatwa dan fikih muamalah kontemporer** (DSN-MUI Indonesia, MUI Ijtima Ulama, DSAS-IAI PSAK Syariah ZISWAF, AAOIFI Shari'ah Standards, International Islamic Fiqh Academy / IIFA OIC, Bahtsul Masail NU, dan Majelis Tarjih Muhammadiyah) melalui graf sitasi kanonik, kompilasi deterministik SQLite FTS5 + Apache Parquet, CLI audit, dan Model Context Protocol (MCP) Server.
